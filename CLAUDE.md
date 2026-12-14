@@ -5,6 +5,7 @@ MyBackgammon is a free backgammon game for Android, for two players on one devic
 - Modules: `app` (Android) and `core` (pure Kotlin: the board, the rules, the dice, the match and the stats).
 - The repo is `biskyt/MyBackgammon` on GitHub.
 - The sister apps are MyTVLauncher, MyTVPlayer and MyPlexPlayer. The build set-up, CI and process are copies of MyTVLauncher's.
+  MyTVPlayer is at `TheITGuyGlobal/MyTVPlayer` (moved from `biskyt/MyTVPlayer`, 2026-12-14).
 
 See also:
 - `ROADMAP.md`: what is planned.
