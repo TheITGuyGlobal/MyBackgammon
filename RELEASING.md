@@ -2,20 +2,21 @@
 
 ## Signing
 - Debug builds use `app/debug.keystore`, a public key that the sister apps share. A debug build from any machine installs over another.
-- Release builds read the key from `MYBACKGAMMON_KEYSTORE` and `MYBACKGAMMON_KEYSTORE_PASSWORD`. `MYBACKGAMMON_KEY_ALIAS` defaults to `mybackgammon`. Without them, a release build uses the debug key.
+- Release builds read the key from `MYBACKGAMMON_KEYSTORE`, `MYBACKGAMMON_KEYSTORE_PASSWORD` and
+  `MYBACKGAMMON_KEY_ALIAS`, which the Release workflow sets from the secrets below. A release build on your own computer
+  must set `MYBACKGAMMON_KEY_ALIAS` to the key's alias (the default, `mybackgammon`, is not the shared key's). Without
+  them, a release build uses the debug key.
 
 ## Releases
 - `release.yml` (a copy of MyTVLauncher's) builds the signed APK and publishes a GitHub release with it and
   `SHA256SUMS.txt`. It also uploads the app bundle to Google Play's closed testing track (see **Google Play**). Start it from the Actions tab on `main` ("Run workflow"): it tags `v<versionName>`.
 - It does not run the tests again. It checks that the commit is a merged pull request whose CI passed.
-- The release key: add the repository secrets `MYBACKGAMMON_KEYSTORE_BASE64` (the keystore file in base64) and
-  `MYBACKGAMMON_KEYSTORE_PASSWORD`. `MYBACKGAMMON_KEY_ALIAS` and `MYBACKGAMMON_KEY_PASSWORD` are needed only when the
-  keystore has more than one key or the key has its own password. Without the secrets, the release is a pre-release
-  signed with the public debug key.
-- To make a keystore: `keytool -genkeypair -v -keystore mybackgammon.jks -alias mybackgammon -keyalg RSA -keysize 4096
-  -validity 10000`, then `base64 -w0 mybackgammon.jks` gives the secret's value. Keep the file and its password safe:
-  an update must be signed with the same key.
-- Versions `0.x` are pre-releases.
+- The release key is the owner's shared key, in the repository secrets `RELEASE_KEYSTORE_2_BASE64` (the keystore file
+  in base64) and `RELEASE_KEYSTORE_2_PASSWORD`. The Release workflow uses the keystore's only key, with the keystore's
+  password. The secrets `MYBACKGAMMON_KEY_ALIAS` and `MYBACKGAMMON_KEY_PASSWORD` override them. Without the key
+  secrets, a 0.x release is a pre-release signed with the public debug key, and a 1.x release stops.
+- Keep the keystore and its password safe: each update must be signed with the same key.
+- Versions `0.x` are pre-releases. `1.x` and later are full releases.
 
 ## Google Play
 - **The listing:** the **Play listing** workflow sends the text and the pictures in `store/` (see store/README.md).
@@ -31,13 +32,13 @@
     testers once Play has reviewed it.
   - `PLAY_NOTES_LANGUAGE` is the language of "What's new", `en-GB` unless set. It must be one of the listing's languages.
 - **If the upload fails** after the GitHub release is out: run the **Play upload** workflow from the Actions tab on
-  `main`, with the release's tag (for example `v0.1.0`). It uploads that release's own bundle again.
+  `main`, with the release's tag (for example `v1.0.0`). It uploads that release's own bundle again.
 
 ### One-time set-up
 1. **The service account:** the secret `PLAY_SERVICE_ACCOUNT_JSON` holds the JSON key of the sister apps' service
    account. In Play Console › *Users and permissions*, give its email MyBackgammon under *App permissions*, with
    **Release apps to testing tracks** and **Manage store presence** (for the listing).
-2. **The release key:** add the signing secrets above. Play keeps the first upload's key as the app's upload key.
+2. **The release key:** the signing secrets above. Play keeps the first upload's key as the app's upload key.
 3. **The first release:** if Play refuses the first upload through its API (some apps need one by hand), upload the
    `.aab` from the release run's Artifacts in Play Console › *Closed testing - Alpha* › *Create new release*.
 4. **Testers:** in Play Console › *Closed testing - Alpha* › *Testers*, add an email list or a Google Group.

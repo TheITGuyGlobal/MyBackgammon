@@ -1,6 +1,6 @@
 # Roadmap
 
-## 0.1.0: the first release
+## 1.0.0: the first release
 One version, released only when every part is done (the owner, 2026-11-30: no versions that cannot be used).
 - Done: the rules engine in `core`, with tests.
 - Done: the face-to-face game screen in two looks, the New match screen and the menu.

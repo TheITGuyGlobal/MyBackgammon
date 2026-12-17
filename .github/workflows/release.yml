@@ -3,7 +3,7 @@ name: Release
 # Publishes a GitHub Release with the signed APK, to install on a phone or tablet, and uploads the app bundle to Google
 # Play's closed testing track (when the Play secret is set; see RELEASING.md). A copy of MyTVLauncher's release. The
 # bundle is also kept as a workflow artifact on the run. Start it by pushing a tag that matches the app's versionName
-# (`git tag v0.1.0 && git push origin v0.1.0`), or from the Actions tab ("Run workflow") on main, which tags it for you.
+# (`git tag v1.0.0 && git push origin v1.0.0`), or from the Actions tab ("Run workflow") on main, which tags it for you.
 
 on:
   push:
@@ -111,14 +111,16 @@ jobs:
 
       # The upload key lives in repository secrets. Without them the build falls back to the public development key,
       # which is fine for testing but must not be used for a real release (anyone could sign an "update").
-      # Only MYBACKGAMMON_KEYSTORE_BASE64 and MYBACKGAMMON_KEYSTORE_PASSWORD are needed: the key password defaults to the keystore's
-      # (keytool uses one password for both) and the alias to "mybackgammon"; the other two secrets override them.
+      # The release key is the owner's shared key, in RELEASE_KEYSTORE_2_BASE64 and RELEASE_KEYSTORE_2_PASSWORD. The key
+      # password defaults to the keystore's (keytool uses one password for both), and the alias to the keystore's only key.
+      # The secrets MYBACKGAMMON_KEY_ALIAS and MYBACKGAMMON_KEY_PASSWORD override them.
       - name: Set up the signing key
         env:
-          KEYSTORE_BASE64: ${{ secrets.MYBACKGAMMON_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.MYBACKGAMMON_KEYSTORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_2_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_2_PASSWORD }}
           KEY_ALIAS: ${{ secrets.MYBACKGAMMON_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.MYBACKGAMMON_KEY_PASSWORD || secrets.MYBACKGAMMON_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.MYBACKGAMMON_KEY_PASSWORD || secrets.RELEASE_KEYSTORE_2_PASSWORD }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             # A secret pasted with a newline at its end: the newline is not part of the password. (Through GITHUB_ENV,
@@ -141,7 +143,7 @@ jobs:
               # keytool's own message (it never shows the password), and the file's size and first bytes' type.
               printf '%s\n' "$listing" | grep -v '^Picked up' | head -5
               echo "Keystore file: $(wc -c < "$RUNNER_TEMP/release.keystore") bytes, $(file -b "$RUNNER_TEMP/release.keystore")"
-              echo "::error::The keystore did not open with MYBACKGAMMON_KEYSTORE_PASSWORD, or it holds no key."
+              echo "::error::The keystore did not open with RELEASE_KEYSTORE_2_PASSWORD, or it holds no key."
               exit 1
             fi
             # With no MYBACKGAMMON_KEY_ALIAS, the keystore's only key is used.
@@ -159,10 +161,15 @@ jobs:
             # Reading the private key needs the key's own password: a wrong one is Gradle's "null".
             if ! keytool -certreq -alias "$KEY_ALIAS" -keystore "$RUNNER_TEMP/release.keystore" \
               -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" > /dev/null 2>&1; then
-              echo "::error::The key did not open with MYBACKGAMMON_KEY_PASSWORD (or, if it is not set, MYBACKGAMMON_KEYSTORE_PASSWORD)."
+              echo "::error::The key did not open with MYBACKGAMMON_KEY_PASSWORD (or, if it is not set, RELEASE_KEYSTORE_2_PASSWORD)."
               exit 1
             fi
           else
+            # A full release (1.x and later) is never signed with the development key: it would use up its version.
+            case "$VERSION" in
+              0.*) ;;
+              *) echo "::error::No RELEASE_KEYSTORE_2_BASE64 secret: version $VERSION needs the release key."; exit 1 ;;
+            esac
             echo "::warning::No signing secrets set: this release is signed with the public development key."
             echo "SIGNED_WITH=development" >> "$GITHUB_ENV"
           fi

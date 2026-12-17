@@ -14,15 +14,15 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     androidResources { localeFilters += listOf("en", "en-rGB") }
 
     signingConfigs {
         // A shared, public debug key, so builds from any machine (or CI) install over each other. For distribution,
-        // set MYBACKGAMMON_KEYSTORE and MYBACKGAMMON_KEYSTORE_PASSWORD (MYBACKGAMMON_KEY_ALIAS defaults to
-        // "mybackgammon" and MYBACKGAMMON_KEY_PASSWORD to the keystore password).
+        // set MYBACKGAMMON_KEYSTORE, MYBACKGAMMON_KEYSTORE_PASSWORD and MYBACKGAMMON_KEY_ALIAS (the Release workflow sets
+        // them from the shared key's secrets). MYBACKGAMMON_KEY_PASSWORD defaults to the keystore password.
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
