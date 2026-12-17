@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0
+## 1.0.0
 
 - Play backgammon with two players on one device, face to face.
 - The dice are fully random.
