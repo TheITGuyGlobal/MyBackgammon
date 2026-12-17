@@ -1,0 +1,20 @@
+MyBackgammon is backgammon for two players on one phone or tablet. Put the device flat on the table between you, and play face to face. It is free, with no ads, no tracking, no account and no internet use.
+
+• Face to face: each player's side of the screen faces them, with their own Roll, Double and other buttons
+• Full match rules: matches to 1, 3, 5, 7, 9 or 11 points, with the doubling cube, gammons, backgammons and the Crawford rule
+• Best of 3, 5, 7 or 9 games, or unlimited play with an option for automatic doubles
+• Three boards: Classic, Navy and turquoise, and Wood with turned checkers and brass hinges
+• Tap a checker, then tap where it goes, or drag it. One tap can use both dice
+• Undo for each play, until the next roll
+• 3D dice that roll across the board, and fully random rolls
+• The pips left for both players, and who leads
+• Hits land with a stomp, and gammons and backgammons are celebrated
+• Stats for the game, the match, each pair of players and all players: wins, gammons, the cube, the dice and more
+• White can play clockwise or anticlockwise, and either player can sit at the bottom
+• Made for foldable phones such as the Galaxy Z Fold: the open screen, or the cover screen held sideways
+
+Fair dice: each die comes from Android's secure random number generator. Nothing in the game changes a roll.
+
+Private: the app asks for no permissions that need your consent, and it makes no network calls. Your matches and stats stay on your device.
+
+No computer player and no online play: MyBackgammon is for two people at the same table.

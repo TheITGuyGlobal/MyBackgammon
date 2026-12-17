@@ -1,7 +1,7 @@
 # Store listing
 
-Everything for MyBackgammon's Google Play listing: the graphics, the screenshots, the gameplay video, the text to
-paste in, and the answers for Play Console's forms.
+Everything for MyBackgammon's Google Play listing: the graphics, the screenshots, the gameplay video, the
+listing text that the Play listing workflow sends, and the answers for Play Console's forms.
 
 ## Graphics
 
@@ -17,9 +17,9 @@ paste in, and the answers for Play Console's forms.
 - The tablet screenshots show the open Fold 6, with a caption on the left. The open Fold has a tablet's shape, so the
   same set goes in both tablet fields.
 - Play takes a video only as a YouTube link. Upload `video/gameplay.mp4` to YouTube (public or unlisted, with ads
-  off), then put its link in *Store listing › Video*. The MP4 is not in the repository: `make-assets.py` makes it.
+  off), then put its link in `listing/video-url.txt`. The MP4 is not in the repository: `make-assets.py` makes it.
 
-Upload the screenshots in this order (the phone set has no `8-new-match.png`: on the cover screen it needs a scroll):
+The screenshots, in their order in Play (the phone set has no `8-new-match.png`: on the cover screen it needs a scroll):
 1. `1-classic.png`: Backgammon for two (the Classic board)
 2. `2-wood.png`: A wood board
 3. `3-navy.png`: Three boards (Navy and turquoise)
@@ -58,44 +58,34 @@ python3 store/make-assets.py
 
 ## Listing text
 
-Write it in English (United Kingdom), the listing's default language. Keep the feature list in step with README.md.
+The text is in `listing/`, and the **Play listing** workflow sends it to Google Play (see below). Write it in English
+(United Kingdom). Keep the feature list in step with README.md.
 
-**App name** (30 characters max): `MyBackgammon`
-
-**Short description** (80 characters max):
-
-> Backgammon for two on one phone or tablet. Free, with no ads and no tracking.
-
-**Full description** (4000 characters max):
-
-> MyBackgammon is backgammon for two players on one phone or tablet. Put the device flat on the table between you,
-> and play face to face. It is free, with no ads, no tracking, no account and no internet use.
->
-> • Face to face: each player's side of the screen faces them, with their own Roll, Double and other buttons
-> • Full match rules: matches to 1, 3, 5, 7, 9 or 11 points, with the doubling cube, gammons, backgammons and the
-> Crawford rule
-> • Best of 3, 5, 7 or 9 games, or unlimited play with an option for automatic doubles
-> • Three boards: Classic, Navy and turquoise, and Wood with turned checkers and brass hinges
-> • Tap a checker, then tap where it goes, or drag it. One tap can use both dice
-> • Undo for each play, until the next roll
-> • 3D dice that roll across the board, and fully random rolls
-> • The pips left for both players, and who leads
-> • Hits land with a stomp, and gammons and backgammons are celebrated
-> • Stats for the game, the match, each pair of players and all players: wins, gammons, the cube, the dice and more
-> • White can play clockwise or anticlockwise, and either player can sit at the bottom
-> • Made for foldable phones such as the Galaxy Z Fold: the open screen, or the cover screen held sideways
->
-> Fair dice: each die comes from Android's secure random number generator. Nothing in the game changes a roll.
->
-> Private: the app asks for no permissions that need your consent, and it makes no network calls. Your matches and stats stay on your device.
->
-> No computer player and no online play: MyBackgammon is for two people at the same table.
+| File | Play Console field | Limit |
+|---|---|---|
+| `listing/title.txt` | App name | 30 characters |
+| `listing/short-description.txt` | Short description | 80 characters |
+| `listing/full-description.txt` | Full description | 4000 characters |
+| `listing/video-url.txt` | Video (a YouTube link; empty for none) | |
 
 **What's new:** each release sends its own notes from CHANGELOG.md (see RELEASING.md).
 
 **Category:** *Board* (Games). **Tags** (if asked): backgammon, board game, two players.
 
 **Contact email:** the developer account's email.
+
+## Send the listing to Google Play
+
+The **Play listing** workflow (`.github/workflows/play-listing.yml`) sends the text, the video link, the icon, the
+feature graphic and the screenshots to Play, in place of what Play has. The phone set goes to *Phone screenshots*,
+and the tablet set to both *7-inch* and *10-inch tablet screenshots*.
+
+- It runs when a change to `listing/`, `graphics/` or `screenshots/` reaches `main`, and from the Actions tab
+  (*Play listing* › *Run workflow*, on `main`).
+- It writes the listing in en-GB, and also in the app's default language in Play Console if that is another.
+- It needs the `PLAY_SERVICE_ACCOUNT_JSON` secret (see RELEASING.md › Google Play).
+- Play Console asks for the rest by hand: the category, the contact email, the privacy policy's address and the
+  forms below.
 
 ## Answers for Play Console
 
