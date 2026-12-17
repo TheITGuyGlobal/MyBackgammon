@@ -1,7 +1,8 @@
 name: Release
 
-# Publishes a GitHub Release with the signed APK, to install on a phone or tablet. A copy of MyTVLauncher's release,
-# without its Google Play upload. Start it by pushing a tag that matches the app's versionName
+# Publishes a GitHub Release with the signed APK, to install on a phone or tablet, and uploads the app bundle to Google
+# Play's closed testing track (when the Play secret is set; see RELEASING.md). A copy of MyTVLauncher's release. The
+# bundle is also kept as a workflow artifact on the run. Start it by pushing a tag that matches the app's versionName
 # (`git tag v0.1.0 && git push origin v0.1.0`), or from the Actions tab ("Run workflow") on main, which tags it for you.
 
 on:
@@ -15,7 +16,7 @@ permissions:
   pull-requests: read
   checks: read
 
-# One release at a time (a tag push and a hand-started run could otherwise both publish).
+# One release at a time (a tag push and a hand-started run could otherwise both publish and upload to Play).
 concurrency:
   group: release
   cancel-in-progress: false
@@ -24,6 +25,9 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # Secrets can't be tested in a step's `if`; this can.
+      HAS_PLAY_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v5
 
@@ -175,8 +179,8 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric.outputs.key }}
 
-      - name: Build the APK
-        run: ./gradlew :app:assembleRelease
+      - name: Build the APK and the app bundle
+        run: ./gradlew :app:assembleRelease :app:bundleRelease
 
       - name: Collect files
         env:
@@ -186,12 +190,26 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/MyBackgammon-$v.apk"
           (cd dist && sha256sum MyBackgammon-*.apk > SHA256SUMS.txt)
+          mkdir -p play
+          cp app/build/outputs/bundle/release/app-release.aab "play/MyBackgammon-$v.aab"
+          # Kept with the bundle, for the Play upload workflow if this release's own upload fails.
+          mapping=app/build/outputs/mapping/release/mapping.txt
+          [ ! -f "$mapping" ] || cp "$mapping" play/
           # Release notes: this version's section of CHANGELOG.md, and any versions since the last release.
           .github/scripts/release-notes.sh "$v" > dist/notes.md
           if [ "$SIGNED_WITH" = "development" ]; then
             printf '\n> **Test build:** signed with the public development key. Not for general distribution.\n' >> dist/notes.md
           fi
           printf '\n**Install:** download the APK on your phone or tablet and open it. Android asks once to allow installs from your browser.\n' >> dist/notes.md
+
+      # If the upload below is off or fails: on the run's page under Artifacts, kept 90 days (see RELEASING.md › Google Play).
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MyBackgammon-${{ steps.version.outputs.version }}-play-bundle
+          path: |
+            play/*.aab
+            play/mapping.txt
+          retention-days: 90
 
       - uses: softprops/action-gh-release@v3
         with:
@@ -203,3 +221,16 @@ jobs:
           files: |
             dist/MyBackgammon-*.apk
             dist/SHA256SUMS.txt
+
+      # Google Play's closed testing track, after the GitHub release, so a Play problem can't hold that up. Only a build
+      # signed with the release key goes. See RELEASING.md › Google Play (the draft status, and a failed upload).
+      - name: Upload to Google Play (closed testing)
+        if: env.HAS_PLAY_ACCOUNT == 'true' && env.SIGNED_WITH == 'release'
+        uses: ./.github/actions/play-upload
+        with:
+          service-account-json: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          version: ${{ steps.version.outputs.version }}
+          bundle: play/MyBackgammon-${{ steps.version.outputs.version }}.aab
+          mapping: play/mapping.txt
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+          notes-language: ${{ vars.PLAY_NOTES_LANGUAGE || 'en-GB' }}
