@@ -3,8 +3,9 @@
 MyBackgammon is a free backgammon game for Android, for two players on one device. It has no ads, no tracking and no analytics, and it makes no network calls. It is written in Kotlin with Jetpack Compose (Material 3).
 - minSdk 26, targetSdk 36. Kotlin 2.3.21 with AGP 8.13.2 and Gradle 8.14.3, as the sister apps.
 - Modules: `app` (Android) and `core` (pure Kotlin: the board, the rules, the dice, the match and the stats).
-- The repo is `biskyt/MyBackgammon` on GitHub.
-- The sister apps are MyTVLauncher, MyTVPlayer and MyPlexPlayer. The build set-up, CI and process are copies of MyTVLauncher's.
+- The repo is `TheITGuyGlobal/MyBackgammon` on GitHub. It moved from `biskyt/MyBackgammon` (2026-12-18). GitHub
+  redirects the old name. The privacy policy is at https://theitguyglobal.github.io/MyBackgammon/privacy.html.
+- The sister apps are MyTVLauncher, MyTVPlayer and MyPlexPlayer, also in `TheITGuyGlobal`. The build set-up, CI and process are copies of MyTVLauncher's.
 
 See also:
 - `ROADMAP.md`: what is planned.

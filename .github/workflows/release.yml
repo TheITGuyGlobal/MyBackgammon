@@ -109,7 +109,7 @@ jobs:
           path: ~/.m2/repository/org/robolectric
           key: ${{ steps.robolectric.outputs.key }}
 
-      # The upload key lives in repository secrets. Without them the build falls back to the public development key,
+      # The upload key lives in organisation secrets. Without them the build falls back to the public development key,
       # which is fine for testing but must not be used for a real release (anyone could sign an "update").
       # The release key is the owner's shared key, in RELEASE_KEYSTORE_2_BASE64 and RELEASE_KEYSTORE_2_PASSWORD. The key
       # password defaults to the keystore's (keytool uses one password for both), and the alias to the keystore's only key.
