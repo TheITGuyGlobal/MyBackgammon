@@ -11,9 +11,9 @@
 - `release.yml` (a copy of MyTVLauncher's) builds the signed APK and publishes a GitHub release with it and
   `SHA256SUMS.txt`. It also uploads the app bundle to Google Play's closed testing track (see **Google Play**). Start it from the Actions tab on `main` ("Run workflow"): it tags `v<versionName>`.
 - It does not run the tests again. It checks that the commit is a merged pull request whose CI passed.
-- The release key is the owner's shared key, in the repository secrets `RELEASE_KEYSTORE_2_BASE64` (the keystore file
+- The release key is the owner's shared key, in the organisation secrets `RELEASE_KEYSTORE_2_BASE64` (the keystore file
   in base64) and `RELEASE_KEYSTORE_2_PASSWORD`. The Release workflow uses the keystore's only key, with the keystore's
-  password. The secrets `MYBACKGAMMON_KEY_ALIAS` and `MYBACKGAMMON_KEY_PASSWORD` override them. Without the key
+  password. MyPlexPlayer uses the same key. The repository secrets `MYBACKGAMMON_KEY_ALIAS` and `MYBACKGAMMON_KEY_PASSWORD` override them. Without the key
   secrets, a 0.x release is a pre-release signed with the public debug key, and a 1.x release stops.
 - Keep the keystore and its password safe: each update must be signed with the same key.
 - Versions `0.x` are pre-releases. `1.x` and later are full releases.
@@ -35,7 +35,7 @@
   `main`, with the release's tag (for example `v1.0.0`). It uploads that release's own bundle again.
 
 ### One-time set-up
-1. **The service account:** the secret `PLAY_SERVICE_ACCOUNT_JSON` holds the JSON key of the sister apps' service
+1. **The service account:** the organisation secret `PLAY_SERVICE_ACCOUNT_JSON` holds the JSON key of the sister apps' service
    account. In Play Console › *Users and permissions*, give its email MyBackgammon under *App permissions*, with
    **Release apps to testing tracks** and **Manage store presence** (for the listing).
 2. **The release key:** the signing secrets above. Play keeps the first upload's key as the app's upload key.
