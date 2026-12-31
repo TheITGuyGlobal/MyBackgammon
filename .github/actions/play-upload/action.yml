@@ -17,9 +17,6 @@ inputs:
   mapping:
     description: R8's mapping.txt, for readable crash reports in Play Console; skipped if it isn't there.
     required: true
-  status:
-    description: completed (to testers once Play has reviewed it) or draft (sent by hand from Play Console).
-    required: true
   notes-language:
     description: The language of "What's new" (one of the store listing's).
     required: true
@@ -51,6 +48,7 @@ runs:
         releaseFiles: ${{ inputs.bundle }}
         releaseName: ${{ inputs.version }}
         track: alpha
-        status: ${{ inputs.status }}
+        # To testers once Play has reviewed it: never a draft (the owner, 2026-12-31).
+        status: completed
         whatsNewDirectory: ${{ steps.notes.outputs.dir }}
         mappingFile: ${{ steps.notes.outputs.mapping }}
