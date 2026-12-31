@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- The thud of a stomp is stronger, and works when touch feedback is off.
+
 ## 1.1.0
 
 - The phone gives a thud when a checker stomps on a blot.

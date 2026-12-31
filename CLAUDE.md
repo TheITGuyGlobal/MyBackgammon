@@ -80,8 +80,8 @@ See also:
 - **Landing** (`ui/game/Flight.kt`, the owner, 2026-11-30): each checker that a play (or an undo) moved flies to where
   it lands, 0.26 s for each point. A play goes through each point on the way (`UiState.lastPlay`). A hit is a stomp:
   the checker speeds down onto the blot, a gold shock ring and dust spread, and the board shakes. The phone gives a
-  thud at the same time (`rememberLanding`, the owner, 2026-12-31). It is the system's long-press feedback, with no
-  `VIBRATE` permission. The phone's touch feedback setting can turn it off. The blot waits for the stomp, then flies
+  thud at the same time (`Thud.kt`, the owner, 2026-12-31). It drives the motor itself, as a game's effect, with the
+  `VIBRATE` permission: the system's touch feedback gave no thud on the owner's Fold 6. The blot waits for the stomp, then flies
   to the bar. A dragged checker flies from the finger. A new game or match does not fly.
 - **Win banner** (`Banner`, with `win`): "Toby wins a gammon!" with the points (or the match score) springs up in
   the middle of the board with gold sparks, facing the winner.

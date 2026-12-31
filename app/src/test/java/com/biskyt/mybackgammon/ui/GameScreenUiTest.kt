@@ -1,10 +1,11 @@
 package com.biskyt.mybackgammon.ui
 
-import androidx.compose.runtime.CompositionLocalProvider
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.VibrationAttributes
+import android.os.Vibrator
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
@@ -38,6 +39,7 @@ import com.biskyt.mybackgammon.ui.theme.rememberBoardTheme
 import java.nio.file.Files
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -45,6 +47,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** The game screen on the Galaxy Z Fold 6's inner screen, held sideways. */
@@ -200,15 +203,12 @@ class GameScreenUiTest {
     }
 
     @Test
-    fun `a hit gives one thud as the checker comes down, and an undo gives none`() {
+    fun `a hit gives a thud as the checker comes down, and an undo gives none`() {
         val hits = viewModel(3, 1, 4, 2)
-        val thuds = mutableListOf<HapticFeedbackType>()
-        val haptics = object : HapticFeedback {
-            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-                thuds += hapticFeedbackType
-            }
-        }
-        compose.setContent { CompositionLocalProvider(LocalHapticFeedback provides haptics) { AppRoot(hits) } }
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val vibrator = context.getSystemService(Vibrator::class.java)
+        val phone = shadowOf(vibrator)
+        compose.setContent { AppRoot(hits) }
         start()
         // White leaves a blot on 5. Moves with no hit give no thud.
         tapPoint(13)
@@ -220,21 +220,27 @@ class GameScreenUiTest {
         compose.waitForIdle()
         tapPoint(1)
         compose.waitForIdle()
-        assertEquals(0, thuds.size)
-        // Black hits it: no thud while the checker is in the air, then one as it lands.
+        assertFalse(phone.isVibrating)
+        // Black hits it: no thud while the checker is in the air, then a thud as it lands.
         compose.mainClock.autoAdvance = false
         tapPoint(5)
         compose.mainClock.advanceTimeBy(STEP_MS / 2L)
         assertEquals(1, hits.state.value.match!!.game.board.bar(Side.WHITE))
-        assertEquals(0, thuds.size)
+        assertFalse(phone.isVibrating)
         compose.mainClock.advanceTimeBy(STEP_MS.toLong())
-        assertEquals(listOf(HapticFeedbackType.LongPress), thuds)
+        assertTrue(phone.isVibrating)
+        // As a game's effect, so the phone's touch feedback setting does not turn it off.
+        assertEquals(VibrationAttributes.USAGE_MEDIA, (phone.vibrationAttributesFromLastVibration as VibrationAttributes).usage)
+        // The real phone refuses the vibration when the manifest does not ask for the permission. The simulated one does not.
+        val asked = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions
+        assertTrue(Manifest.permission.VIBRATE in asked!!)
+        vibrator.cancel()
         compose.mainClock.autoAdvance = true
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Undo").performClick()
         compose.waitForIdle()
         assertEquals(0, hits.state.value.match!!.game.board.bar(Side.WHITE))
-        assertEquals(1, thuds.size)
+        assertFalse(phone.isVibrating)
     }
 
     @Test
