@@ -22,6 +22,7 @@ See also:
 - **Release notes are short:** a bullet list, one brief sentence for each change.
 - **No versions that cannot be used** (the owner, 2026-11-30): finish every step of a feature before it gets a version
   number and a build. Work in progress adds to the unreleased version's CHANGELOG section, with no new number.
+- **Always roll out to the testers in Google Play** (the owner, 2026-12-31). Never leave a release as a draft.
 
 ## Process for each change
 1. Make the change with tests. Check that a new test fails without the fix.

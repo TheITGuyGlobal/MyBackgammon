@@ -26,10 +26,10 @@
     `MyBackgammon-<version>-play-bundle`.
   - Play re-signs the app with its own key, so a Play install and a GitHub APK cannot update each other.
   - Only a build signed with the release key goes to Play: Play refuses the public debug key.
-- **The release's status:** the upload is a draft until the repository variable `PLAY_RELEASE_STATUS` is `completed`.
-  Play takes only drafts for an app that is not published yet. Send each draft to testers from Play Console.
-  - After the first release has gone to testers, set `PLAY_RELEASE_STATUS` to `completed`. Each release then goes to
-    testers once Play has reviewed it.
+- **The roll-out:** each upload goes to the testers once Play has reviewed it. It is never a draft (the owner,
+  2026-12-31).
+  - Play takes only drafts for an app that is not published yet, so it refuses the upload. If that occurs, send the
+    first release to the testers by hand from Play Console. Later uploads then roll out by themselves.
   - `PLAY_NOTES_LANGUAGE` is the language of "What's new", `en-GB` unless set. It must be one of the listing's languages.
 - **If the upload fails** after the GitHub release is out: run the **Play upload** workflow from the Actions tab on
   `main`, with the release's tag (for example `v1.0.0`). It uploads that release's own bundle again.

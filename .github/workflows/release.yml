@@ -230,7 +230,7 @@ jobs:
             dist/SHA256SUMS.txt
 
       # Google Play's closed testing track, after the GitHub release, so a Play problem can't hold that up. Only a build
-      # signed with the release key goes. See RELEASING.md › Google Play (the draft status, and a failed upload).
+      # signed with the release key goes. See RELEASING.md › Google Play (the roll-out, and a failed upload).
       - name: Upload to Google Play (closed testing)
         if: env.HAS_PLAY_ACCOUNT == 'true' && env.SIGNED_WITH == 'release'
         uses: ./.github/actions/play-upload
@@ -239,5 +239,4 @@ jobs:
           version: ${{ steps.version.outputs.version }}
           bundle: play/MyBackgammon-${{ steps.version.outputs.version }}.aab
           mapping: play/mapping.txt
-          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
           notes-language: ${{ vars.PLAY_NOTES_LANGUAGE || 'en-GB' }}
