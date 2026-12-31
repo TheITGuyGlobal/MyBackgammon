@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- The phone gives a thud when a checker stomps on a blot.
+
 ## 1.0.0
 
 - Play backgammon with two players on one device, face to face.

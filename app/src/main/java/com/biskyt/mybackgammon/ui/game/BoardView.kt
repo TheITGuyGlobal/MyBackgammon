@@ -58,9 +58,11 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -290,10 +292,14 @@ private const val REFUSAL_MS = 400
  * The landing animation: each time the board changes by a play (or an undo), the checkers that moved fly from where
  * they were to where they landed (see [landing]). A new game or match ([gameKey] changed) does not fly. [letGo] holds
  * where a drag let go of the checker that moved: its flight starts from there.
+ *
+ * The phone gives a thud as each stomp comes down. It is the system's long-press feedback, which is a heavy click on
+ * most phones. It needs no permission, and the phone's own touch feedback setting turns it off.
  */
 @Composable
 private fun rememberLanding(game: Game, gameKey: Any, play: Play?, layout: BoardLayout, ready: Boolean, letGo: Array<Offset?>,): Flying {
     val clock = remember { Animatable(0f) }
+    val haptics = LocalHapticFeedback.current
     val shown = remember { arrayOf(game.board to gameKey) }
     var current by remember { mutableStateOf(Landing(emptyList())) }
     LaunchedEffect(game.board, gameKey) {
@@ -306,7 +312,13 @@ private fun rememberLanding(game: Game, gameKey: Any, play: Play?, layout: Board
         current = next
         try {
             clock.snapTo(0f)
-            clock.animateTo(next.length.toFloat(), tween(next.length, easing = LinearEasing))
+            var thuds = 0
+            clock.animateTo(next.length.toFloat(), tween(next.length, easing = LinearEasing)) {
+                // From the animation's own clock, so the thud and the shock ring agree.
+                val landed = next.stomps.count { it.time <= value }
+                if (landed > thuds) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                thuds = landed
+            }
         } finally {
             // Also when a newer change cuts the landing short: no checker stays in the air.
             current = Landing(emptyList())

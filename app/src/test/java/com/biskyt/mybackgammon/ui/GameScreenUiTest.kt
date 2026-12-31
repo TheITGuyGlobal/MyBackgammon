@@ -1,6 +1,10 @@
 package com.biskyt.mybackgammon.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
@@ -26,6 +30,7 @@ import com.biskyt.mybackgammon.data.MatchStore
 import com.biskyt.mybackgammon.data.Settings
 import com.biskyt.mybackgammon.ui.game.BOARD_TAG
 import com.biskyt.mybackgammon.ui.game.BoardLayout
+import com.biskyt.mybackgammon.ui.game.STEP_MS
 import com.biskyt.mybackgammon.ui.game.panelTag
 import com.biskyt.mybackgammon.ui.theme.BoardTheme
 import com.biskyt.mybackgammon.ui.theme.Look
@@ -192,6 +197,44 @@ class GameScreenUiTest {
         compose.onNodeWithContentDescription("Undo").performClick()
         compose.waitForIdle()
         assertEquals(Board.START, vm.state.value.match!!.game.board)
+    }
+
+    @Test
+    fun `a hit gives one thud as the checker comes down, and an undo gives none`() {
+        val hits = viewModel(3, 1, 4, 2)
+        val thuds = mutableListOf<HapticFeedbackType>()
+        val haptics = object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+                thuds += hapticFeedbackType
+            }
+        }
+        compose.setContent { CompositionLocalProvider(LocalHapticFeedback provides haptics) { AppRoot(hits) } }
+        start()
+        // White leaves a blot on 5. Moves with no hit give no thud.
+        tapPoint(13)
+        tapPoint(10)
+        tapPoint(6)
+        tapPoint(5)
+        compose.waitForIdle()
+        compose.onNode(hasText("Roll") and hasAnyAncestor(hasTestTag(panelTag(Side.BLACK)))).performClick()
+        compose.waitForIdle()
+        tapPoint(1)
+        compose.waitForIdle()
+        assertEquals(0, thuds.size)
+        // Black hits it: no thud while the checker is in the air, then one as it lands.
+        compose.mainClock.autoAdvance = false
+        tapPoint(5)
+        compose.mainClock.advanceTimeBy(STEP_MS / 2L)
+        assertEquals(1, hits.state.value.match!!.game.board.bar(Side.WHITE))
+        assertEquals(0, thuds.size)
+        compose.mainClock.advanceTimeBy(STEP_MS.toLong())
+        assertEquals(listOf(HapticFeedbackType.LongPress), thuds)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Undo").performClick()
+        compose.waitForIdle()
+        assertEquals(0, hits.state.value.match!!.game.board.bar(Side.WHITE))
+        assertEquals(1, thuds.size)
     }
 
     @Test
