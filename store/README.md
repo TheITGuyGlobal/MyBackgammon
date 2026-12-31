@@ -105,5 +105,6 @@ and the tablet set to both *7-inch* and *10-inch tablet screenshots*.
 - **Target audience:** 13 and over. The listing does not aim at children, so Play's Families rules do not apply.
 - **App access:** all functionality is available without special access (no sign-in).
 - **Government, financial, health, news or COVID-19 app:** no.
-- **Sensitive permissions:** none. The app asks for no runtime or sensitive permission. The only entry in its
-  manifest is the app's own internal permission (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), which AndroidX adds.
+- **Sensitive permissions:** none. The app asks for no runtime or sensitive permission. Its manifest has two entries:
+  - `VIBRATE`, for the thud of a hit. Android gives it at install and does not ask the player.
+  - The app's own internal permission (`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`), which AndroidX adds.
